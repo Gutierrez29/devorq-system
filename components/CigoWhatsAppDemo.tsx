@@ -139,7 +139,7 @@ const ROLLOUT_SEQUENCE = [
     step: "3",
     timing: "Cierre en minutos",
     title: "Operaciones audita y Contabilidad exporta",
-    desc: "Control continuo de Km/galón y saldos de viáticos; descarga en 1 clic de Excel, liquidación, SIRE TXT y carpeta ZIP.",
+    desc: "Control continuo de rendimiento real (Diésel, GNV y GNL) y saldos de viáticos; descarga en 1 clic de Excel, liquidación, SIRE TXT y carpeta ZIP.",
   },
 ] as const;
 

@@ -25,7 +25,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "CIGO — Control de Combustible, Viáticos y Comprobantes para Flotas | Devorq Systems",
   description:
-    "Software peruano para flotas de transporte de carga. Tus choferes reportan por WhatsApp; CIGO valida ante SUNAT, calcula Km/galón y genera Excel, liquidaciones, SIRE TXT y ZIP.",
+    "Software peruano para flotas de transporte de carga. Tus choferes reportan por WhatsApp; CIGO valida ante SUNAT, audita el rendimiento real (Diésel, GNV y GNL) y genera Excel, liquidaciones, SIRE TXT y ZIP.",
   openGraph: {
     title: "CIGO — Control de Gastos y Combustible para Flotas en el Perú",
     description:

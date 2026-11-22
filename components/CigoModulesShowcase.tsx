@@ -86,7 +86,7 @@ const MODULES: PlatformModule[] = [
     id: "rutas",
     navName: "Rutas & Viajes",
     title: "Viajes, Despachos, Rutas y Taller",
-    desc: "Programa viajes, controla el catálogo de rutas y rendimiento Km/galón, recibe Auto-Despachos por WhatsApp y registra ingresos a taller o mantenimiento.",
+    desc: "Programa viajes, controla el catálogo de rutas y rendimiento real (Diésel, GNV y GNL), recibe Auto-Despachos por WhatsApp y registra ingresos a taller o mantenimiento.",
     highlights: [
       "Auto-Despacho (WSP) e ingreso a Taller reportados directo por el chofer",
       "Recorrido en km, placa + carreta acoplada y gasto acumulado por viaje",

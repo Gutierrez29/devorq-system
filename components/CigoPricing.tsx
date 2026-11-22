@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, BadgePercent, Check, Headphones, Minus, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  BadgePercent,
+  Check,
+  Headphones,
+  Minus,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
 
 const REGISTER_URL = "https://cigo.devorq.com/registro";
 
@@ -71,13 +79,13 @@ const PLANS: PlanDefinition[] = [
     defaultCupos: 60,
     paymentModality: "Semestral o Anual adelantado",
     supportLevel: "Onboarding guiado remoto + canal dedicado para jefe de flota",
-    regularCaption: "A medida · desde",
-    regularExIgv: "S/ 21.00",
-    regularIncIgv: "Desde S/ 24.78 / cupo (inc. IGV)",
-    annualExIgv: "S/ 21.00",
-    annualIncIgv: "Desde S/ 24.78 / cupo (tarifa a medida)",
-    unitRegular: "+ IGV / cupo",
-    unitAnnual: "+ IGV / cupo",
+    regularCaption: "Tarifa preferencial por volumen",
+    regularExIgv: "A medida",
+    regularIncIgv: "Tarifa preferencial por volumen · A medida",
+    annualExIgv: "A medida",
+    annualIncIgv: "Tarifa preferencial por volumen · A medida",
+    unitRegular: "· según flota",
+    unitAnnual: "· según flota",
     ctaLabel: "Solicitar cotización",
     ctaType: "whatsapp",
   },
@@ -93,7 +101,7 @@ const FLEET_PRESETS = [
 const INCLUDED_ITEMS = [
   "Conductores ilimitados por WhatsApp (sin apps)",
   "Validación SUNAT en vivo y Bancarización Ley 28194",
-  "OCR de comprobantes, odómetros y Km/galón",
+  "OCR de comprobantes, odómetros y rendimiento real (Diésel, GNV y GNL)",
   "Exportación Excel, Liquidaciones, SIRE 8.4 y ZIP",
   "Factura electrónica Perú (+18% IGV desglosado)",
   "7 días gratis (hasta 5 camiones, sin tarjeta)",
@@ -154,9 +162,9 @@ export default function CigoPricing() {
     annualTotalExIgv = cupos * 25 * 10; // Paga 10 meses, lleva 12
     monthlyEffectiveExIgv = isAnnual ? annualTotalExIgv / 12 : monthlyRegularExIgv;
   } else {
-    monthlyRegularExIgv = cupos * 21;
-    annualTotalExIgv = monthlyRegularExIgv * 12;
-    monthlyEffectiveExIgv = monthlyRegularExIgv;
+    monthlyRegularExIgv = 0;
+    annualTotalExIgv = 0;
+    monthlyEffectiveExIgv = 0;
   }
 
   const monthlyEffectiveIncIgv = monthlyEffectiveExIgv * 1.18;
@@ -347,16 +355,26 @@ export default function CigoPricing() {
               </div>
 
               <div className="flex flex-wrap items-baseline gap-x-2 mt-1">
-                <span className="font-cigo-mono text-xl sm:text-2xl font-bold text-white whitespace-nowrap">
-                  {activePlanId === "corporativo" ? "Desde " : ""}S/ {formatPen(monthlyEffectiveExIgv)}
-                </span>
-                <span className="text-xs text-[#94A3B8] whitespace-nowrap">
-                  + IGV / mes{isAnnual && activePlanId !== "corporativo" ? " eq." : ""}
-                </span>
+                {activePlanId === "corporativo" ? (
+                  <span className="font-cigo-display text-xl sm:text-2xl font-bold text-white whitespace-nowrap">
+                    A medida
+                  </span>
+                ) : (
+                  <>
+                    <span className="font-cigo-mono text-xl sm:text-2xl font-bold text-white whitespace-nowrap">
+                      S/ {formatPen(monthlyEffectiveExIgv)}
+                    </span>
+                    <span className="text-xs text-[#94A3B8] whitespace-nowrap">
+                      + IGV / mes{isAnnual ? " eq." : ""}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="font-cigo-mono text-[11px] text-[#5EEAD4] mt-0.5">
-                {isAnnual && activePlanId !== "corporativo" ? (
+                {activePlanId === "corporativo" ? (
+                  <>Tarifa preferencial por volumen · A medida</>
+                ) : isAnnual ? (
                   <>
                     S/ {formatPen(monthlyEffectiveIncIgv)} inc. IGV · Anual S/ {formatPen(annualTotalIncIgv)}{" "}
                     <span className="text-[#CBD5E1]">
@@ -365,7 +383,7 @@ export default function CigoPricing() {
                   </>
                 ) : (
                   <>
-                    {activePlanId === "corporativo" ? "Desde " : ""}S/ {formatPen(monthlyEffectiveIncIgv)} inc. IGV / mes
+                    S/ {formatPen(monthlyEffectiveIncIgv)} inc. IGV / mes
                   </>
                 )}
               </div>
@@ -440,7 +458,9 @@ export default function CigoPricing() {
                   {/* Uniformly Aligned Price Block (Sin IGV + Con IGV) */}
                   <div className="pb-3.5 border-b border-[#1E2D45]">
                     <div className="font-cigo-mono text-[11px] h-4 flex items-center">
-                      {showAnnualDiscount ? (
+                      {plan.id === "corporativo" ? (
+                        <span className="text-[#94A3B8]">Tarifa preferencial por volumen</span>
+                      ) : showAnnualDiscount ? (
                         <span className="text-[#94A3B8] line-through">
                           Regular: {plan.regularExIgv} + IGV
                         </span>
@@ -450,16 +470,28 @@ export default function CigoPricing() {
                     </div>
 
                     <div className="flex items-baseline gap-1.5 whitespace-nowrap mt-0.5">
-                      <span className="font-cigo-mono text-[26px] xl:text-[28px] leading-tight font-bold text-white">
-                        {showAnnualDiscount ? plan.annualExIgv : plan.regularExIgv}
-                      </span>
-                      <span className="text-xs font-medium text-[#94A3B8]">
-                        {showAnnualDiscount ? plan.unitAnnual : plan.unitRegular}
-                      </span>
+                      {plan.id === "corporativo" ? (
+                        <span className="font-cigo-display text-[26px] xl:text-[28px] leading-tight font-bold text-white">
+                          A medida
+                        </span>
+                      ) : (
+                        <>
+                          <span className="font-cigo-mono text-[26px] xl:text-[28px] leading-tight font-bold text-white">
+                            {showAnnualDiscount ? plan.annualExIgv : plan.regularExIgv}
+                          </span>
+                          <span className="text-xs font-medium text-[#94A3B8]">
+                            {showAnnualDiscount ? plan.unitAnnual : plan.unitRegular}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <div className="font-cigo-mono text-xs font-semibold text-[#5EEAD4] mt-1">
-                      {showAnnualDiscount ? plan.annualIncIgv : plan.regularIncIgv}
+                      {plan.id === "corporativo"
+                        ? "Tarifa preferencial por volumen · A medida"
+                        : showAnnualDiscount
+                        ? plan.annualIncIgv
+                        : plan.regularIncIgv}
                     </div>
                   </div>
 
@@ -547,6 +579,15 @@ export default function CigoPricing() {
               Activar Pago Anual
             </button>
           )}
+        </div>
+
+        {/* Operational Rule Callout: Prepago & Cupo Rotativo */}
+        <div className="rounded-xl bg-[#111C2F] border border-[#24344D] px-4 py-3 mb-4 flex items-start gap-3">
+          <ShieldCheck className="w-4 h-4 text-[#14B8A6] shrink-0 mt-0.5" strokeWidth={2} />
+          <p className="text-xs sm:text-[13px] text-[#CBD5E1] leading-relaxed">
+            <strong className="text-white font-semibold">Regla de facturación y cupo rotativo:</strong>{" "}
+            Se factura por cupo contratado prepago. Si un camión entra a taller, puedes rotar la placa dentro de tus cupos sin costo extra; no hay prorrateos por días detenidos.
+          </p>
         </div>
 
         {/* Compact Included Features Row (fits cleanly without vertical bloat) */}

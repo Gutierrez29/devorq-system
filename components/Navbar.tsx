@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const WSP_URL = "https://wa.me/51929222980?text=Hola%20Devorq%20Systems%2C%20quisiera%20conversar%20con%20un%20asesor%20sobre%20sus%20soluciones%20de%20software.";
 
@@ -75,9 +76,11 @@ export default function Navbar() {
             textDecoration: "none",
           }}
         >
-          <img
+          <Image
             src="/devorq-isotype.png"
             alt="Devorq Logo"
+            width={36}
+            height={36}
             style={{
               width: "36px",
               height: "36px",
@@ -421,7 +424,7 @@ export default function Navbar() {
             🤖 ASYS IA (Ventas & Atención WhatsApp)
           </Link>
 
-          <a
+          <Link
             href="/#como-funciona"
             onClick={(e) => {
               scrollToHash("/#como-funciona", e);
@@ -436,9 +439,9 @@ export default function Navbar() {
             }}
           >
             ¿Cómo funciona?
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/#por-que-devor"
             onClick={(e) => {
               scrollToHash("/#por-que-devor", e);
@@ -453,9 +456,9 @@ export default function Navbar() {
             }}
           >
             ¿Por qué Devorq?
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/#faq"
             onClick={(e) => {
               scrollToHash("/#faq", e);
@@ -470,9 +473,9 @@ export default function Navbar() {
             }}
           >
             Preguntas frecuentes
-          </a>
+          </Link>
 
-          <a
+          <Link
             href="/#contacto"
             onClick={(e) => {
               scrollToHash("/#contacto", e);
@@ -487,7 +490,7 @@ export default function Navbar() {
             }}
           >
             Contacto Directo
-          </a>
+          </Link>
 
           <a
             href={WSP_URL}

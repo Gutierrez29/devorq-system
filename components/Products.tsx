@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useEffect, useState } from "react";
 
 function useInView(threshold = 0.1) {
@@ -63,9 +64,11 @@ function CigoMockup() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           {/* CIGO Logo */}
-          <img
+          <Image
             src="/cigo-logo.webp"
             alt="CIGO Logo"
+            width={80}
+            height={22}
             style={{ height: "22px", width: "auto", objectFit: "contain" }}
           />
           <div style={{ height: "14px", width: "1px", background: "#CBD5E1" }} />

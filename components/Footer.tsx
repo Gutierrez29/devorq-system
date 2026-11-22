@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 const FOOTER_LINKS = {
   Empresa: [
     { label: "Inicio", href: "/" },
@@ -75,9 +77,11 @@ export default function Footer() {
                 marginBottom: "1rem",
               }}
             >
-              <img
+              <Image
                 src="/devorq-isotype.png"
                 alt="Devorq Logo"
+                width={38}
+                height={38}
                 style={{
                   width: "38px",
                   height: "38px",

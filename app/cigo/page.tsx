@@ -28,32 +28,32 @@ const GMAIL_URL =
 
 const OPERATIONAL_GAPS = [
   {
-    issue: "Boletas térmicas perdidas o borradas en cabina",
+    issue: "100% de crédito fiscal recuperado vs. boletas perdidas en cabina",
     before:
-      "Los recibos de grifo y peaje en papel térmico se borran por el calor o se extravían, perdiendo crédito fiscal (IGV) y gasto deducible.",
+      "Los recibos de grifo y peaje en papel térmico se borran por el calor o se extravían, perdiendo miles de soles en crédito fiscal (18% de IGV) y gasto deducible.",
     after:
-      "El chofer fotografía el ticket en el grifo y CIGO conserva imagen, serie, RUC y montos en la nube.",
+      "Foto instantánea desde el grifo. CIGO conserva imagen, serie, RUC y montos en la nube, asegurando el 100% del crédito fiscal de tu flota.",
   },
   {
-    issue: "Liquidaciones de viáticos atrasadas por semanas",
+    issue: "Conciliación de viáticos en vivo vs. rendiciones atrasadas semanas",
     before:
-      "Administración espera que el tracto vuelva a base con un sobre de papeles físicos para recién cuadrar caja chica y saldos.",
+      "Administración espera que el tracto vuelva a base con un sobre de papeles físicos para recién cuadrar caja chica, adelantos y saldos.",
     after:
-      "Cada entrega y gasto se descuenta en vivo mientras el camión sigue en ruta.",
+      "Cada entrega y gasto se cruza al instante mientras el camión sigue en ruta, manteniendo la caja chica y el saldo de viaje bajo control.",
   },
   {
-    issue: "Sobreconsumos de diésel detectados demasiado tarde",
+    issue: "Ranking de choferes rentables y alertas tempranas de falla mecánica",
     before:
-      "Al revisar facturas recién a fin de mes es imposible reaccionar ante desvíos de rendimiento Km/galón o cargas atípicas.",
+      "Al revisar facturas recién a fin de mes es imposible saber si un sobreconsumo en Diésel, GNV o GNL fue por malos hábitos de manejo o inyectores y filtros averiados.",
     after:
-      "Cálculo por abastecimiento con foto de odómetro y alertas automáticas cuando el rendimiento cae fuera de meta.",
+      "Auditoría continua de rendimiento real (Diésel, GNV y GNL) con foto de odómetro. Clasifica a tus conductores más rentables y detecta anomalías mecánicas antes de que el motor pare.",
   },
   {
-    issue: "Digitación manual y riesgo de boletas duplicadas",
+    issue: "Cierre contable en 1 clic vs. digitación manual con riesgo de duplicados",
     before:
       "Horas pasando comprobantes uno por uno a Excel sin validar si el emisor está Habido en SUNAT o si la serie ya se rindió antes.",
     after:
-      "Consulta automática de RUC/comprobante, bloqueo de duplicados y descarga directa en Excel, SIRE TXT y ZIP.",
+      "Consulta automática de RUC/comprobante en SUNAT, bloqueo de duplicados, alerta de bancarización Ley 28194 y descarga directa en Excel, SIRE TXT y ZIP.",
   },
 ] as const;
 
@@ -73,7 +73,7 @@ const ROLE_OUTCOMES = [
     points: [
       "Lectura IA de tableros de odómetro y combustible, Auto-Despacho y reporte de taller por WhatsApp.",
       "Control de choferes, tractos, carretas y saldos de viáticos por viaje en curso.",
-      "Alertas por Telegram y reglas configurables de topes y consumo Km/galón.",
+      "Alertas y reglas configurables de topes y rendimiento real (Diésel, GNV y GNL).",
     ],
   },
   {
@@ -89,12 +89,16 @@ const ROLE_OUTCOMES = [
 
 const CIGO_FAQS = [
   {
+    q: "¿Cómo se facturan los cupos y qué sucede si un camión entra al taller?",
+    a: "Se factura por cupo contratado prepago. Si un camión entra a taller o mantenimiento preventivo, puedes rotar la placa asignada dentro de tus cupos activos directamente desde la consola sin costo extra; no hay prorrateos por días detenidos.",
+  },
+  {
     q: "¿Cómo funciona la prueba gratis de 7 días y cómo me registro?",
     a: "Solo ingresa directamente a cigo.devorq.com/registro, completa los datos básicos de tu empresa y en menos de 1 minuto queda activa tu cuenta gratuita por 7 días para hasta 5 camiones en ruta, sin tarjeta de crédito y sin compromiso de permanencia.",
   },
   {
     q: "¿Cómo funcionan los planes, el IGV y el beneficio por Pago Anual?",
-    a: "Ofrecemos tres planes con Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) a S/ 100.00 + IGV/mes fijo (S/ 118.00 inc. IGV, pago trimestral o anual); Plan Flota (5 a 50 cupos) a S/ 25.00 + IGV/cupo (S/ 29.50 inc. IGV, pago mensual, trimestral o anual); y Plan Corporativo (+50 cupos) a medida desde S/ 21.00 + IGV/cupo (S/ 24.78 inc. IGV, pago semestral o anual). Con Pago Anual (aplica a Micro y Flota) pagas 10 meses y llevas 12 (16.7% de descuento), reduciendo el Plan Flota a S/ 20.83 + IGV/camión al mes (S/ 24.58 inc. IGV).",
+    a: "Ofrecemos tres planes con Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) a S/ 100.00 + IGV/mes fijo (S/ 118.00 inc. IGV, pago trimestral o anual); Plan Flota (5 a 50 cupos) a S/ 25.00 + IGV/cupo (S/ 29.50 inc. IGV, pago mensual, trimestral o anual); y Plan Corporativo (+50 cupos) con tarifa preferencial por volumen a medida (sin precio público, pago semestral o anual). Con Pago Anual (aplica a Micro y Flota) pagas 10 meses y llevas 12 (16.7% de descuento), reduciendo el Plan Flota a S/ 20.83 + IGV/camión al mes (S/ 24.58 inc. IGV).",
   },
   {
     q: "¿Cómo asiste CIGO en la revisión de comprobantes ante SUNAT?",
@@ -302,8 +306,8 @@ export default function CigoPage() {
               </h1>
 
               <p className="text-base text-[#CBD5E1] leading-relaxed">
-                Tus conductores mandan una foto del ticket, odómetro o nota de voz sin instalar apps. CIGO valida el RUC en SUNAT, calcula el rendimiento{" "}
-                <strong className="text-[#2DD4BF] font-semibold">Km/galón</strong> y entrega tu cierre en Excel, SIRE TXT y ZIP.
+                Tus conductores mandan una foto del ticket, odómetro o nota de voz sin instalar apps. CIGO valida el RUC en SUNAT, audita el{" "}
+                <strong className="text-[#2DD4BF] font-semibold">rendimiento real (Diésel, GNV y GNL)</strong> y entrega tu cierre en Excel, SIRE TXT y ZIP.
               </p>
 
               {/* Primary + Secondary CTAs */}
@@ -373,10 +377,10 @@ export default function CigoPage() {
             {/* Left Sticky Summary */}
             <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
               <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] leading-[1.12]">
-                Cuatro fugas que el sobre de papel esconde hasta fin de mes.
+                Del sobre de papel al retorno directo en cada viaje.
               </h2>
               <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Operar con boletas térmicas sueltas y rendiciones tardías te hace perder crédito fiscal, horas contables y control real sobre el combustible de cada camión.
+                Transforma pérdidas invisibles en rentabilidad medible: recupera crédito fiscal de IGV, premia a los conductores más eficientes y detecta a tiempo desvíos mecánicos o de combustible en Diésel, GNV y GNL.
               </p>
               <div className="pt-2">
                 <a
