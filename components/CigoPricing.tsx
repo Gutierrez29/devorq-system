@@ -1,24 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowRight,
-  BadgePercent,
-  Check,
-  Headphones,
-  Minus,
-  Plus,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check, Headphones, Minus, Plus } from "lucide-react";
 
 const REGISTER_URL = "https://cigo.devorq.com/registro";
 
-export type MicroFrequency = "trimestral" | "anual";
-export type FlotaFrequency = "mensual" | "semestral" | "anual";
+export type BillingFrequency = "mensual" | "semestral" | "anual";
 export type PlanId = "micro" | "flota" | "corporativo";
 
-interface PlanCardProps {
+interface PlanMeta {
   id: PlanId;
   name: string;
   rangeLabel: string;
@@ -29,7 +19,7 @@ interface PlanCardProps {
   ctaType: "register" | "whatsapp";
 }
 
-const PLAN_META: PlanCardProps[] = [
+const PLAN_META: PlanMeta[] = [
   {
     id: "micro",
     name: "Plan Micro",
@@ -73,8 +63,8 @@ const INCLUDED_ITEMS = [
   "Validación SUNAT en vivo y Bancarización Ley 28194",
   "OCR de comprobantes, odómetros y rendimiento real (Diésel, GNV y GNL)",
   "Exportación Excel, Liquidaciones, SIRE 8.4 y ZIP",
+  "Cupo rotativo prepago: rota placas en taller sin costo extra",
   "Factura electrónica Perú (+18% IGV desglosado)",
-  "7 días gratis (hasta 5 camiones, sin tarjeta)",
 ];
 
 function clampCupos(value: number): number {
@@ -82,8 +72,7 @@ function clampCupos(value: number): number {
 }
 
 export default function CigoPricing() {
-  const [microFreq, setMicroFreq] = useState<MicroFrequency>("trimestral");
-  const [flotaFreq, setFlotaFreq] = useState<FlotaFrequency>("anual");
+  const [frequency, setFrequency] = useState<BillingFrequency>("anual");
   const [cupos, setCupos] = useState<number>(15);
   const [cuposInput, setCuposInput] = useState<string>("15");
 
@@ -108,31 +97,31 @@ export default function CigoPricing() {
     }
   };
 
-  // Cálculo en vivo para el calculador horizontal
+  // Cálculo en vivo para la calculadora horizontal según frecuencia global
   let calcMonthlyRate = 0;
   let calcPeriodText = "";
   let calcSavingsText = "";
   let quoteModalityLabel = "";
 
   if (activePlanId === "micro") {
-    if (microFreq === "trimestral") {
-      calcMonthlyRate = 100;
-      calcPeriodText = "Facturado S/ 300 + IGV cada 3 meses";
-      calcSavingsText = "Tarifa plana fija para 1 a 4 camiones";
-      quoteModalityLabel = "Pago Trimestral (S/ 100/mes)";
-    } else {
+    if (frequency === "anual") {
       calcMonthlyRate = 85;
       calcPeriodText = "Facturado S/ 1,020 + IGV al año";
-      calcSavingsText = "Ahorras S/ 180 al año frente al pago trimestral (15% dto.)";
-      quoteModalityLabel = "Pago Anual (S/ 85/mes · -15%)";
+      calcSavingsText = "Ahorras S/ 180 al año (15% dto.)";
+      quoteModalityLabel = "Pago Anual (S/ 85/mes)";
+    } else {
+      calcMonthlyRate = 100;
+      calcPeriodText = "Facturado S/ 300 + IGV cada 3 meses";
+      calcSavingsText = "Pago mínimo trimestral (tarifa plana 1 a 4 camiones)";
+      quoteModalityLabel = "Pago Trimestral (S/ 100/mes)";
     }
   } else if (activePlanId === "flota") {
-    if (flotaFreq === "mensual") {
+    if (frequency === "mensual") {
       calcMonthlyRate = cupos * 25;
       calcPeriodText = `S/ ${(cupos * 25).toLocaleString("es-PE")} + IGV al mes`;
       calcSavingsText = "Facturación mensual flexible sin permanencia";
       quoteModalityLabel = "Tarifa Mensual (S/ 25/cupo/mes)";
-    } else if (flotaFreq === "semestral") {
+    } else if (frequency === "semestral") {
       calcMonthlyRate = cupos * 23;
       calcPeriodText = `Facturado S/ ${(cupos * 138).toLocaleString("es-PE")} + IGV al semestre`;
       calcSavingsText = `Ahorras S/ ${(cupos * 12).toLocaleString("es-PE")} al semestre (S/ 2/cupo/mes · 8% dto.)`;
@@ -146,7 +135,7 @@ export default function CigoPricing() {
   } else {
     calcMonthlyRate = 0;
     calcPeriodText = "Semestral o Anual adelantado";
-    calcSavingsText = "Tarifa preferencial por volumen negociada a medida";
+    calcSavingsText = "Tarifa preferencial por volumen a medida";
     quoteModalityLabel = "Tarifa Preferencial Corporativa (A medida)";
   }
 
@@ -172,21 +161,77 @@ export default function CigoPricing() {
   return (
     <section id="planes" className="py-12 sm:py-14 px-5 sm:px-8 bg-[#0B1320] text-white">
       <div className="max-w-[1240px] mx-auto">
-        {/* Header descriptivo */}
-        <div className="pb-5 mb-5 border-b border-[#1E2D45]">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14B8A6]/15 border border-[#14B8A6]/30 text-[#2DD4BF] text-xs font-semibold mb-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Modalidades por tarjeta · Factura Electrónica deducible</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white leading-tight">
-                Precios transparentes y redondos por cupo
-              </h2>
-              <p className="text-sm text-[#CBD5E1] mt-1.5">
-                Selecciona la frecuencia de pago directamente en cada plan. Sin cobros sorpresa, con 18% de IGV desglosado para crédito fiscal y 7 días de prueba gratis.
-              </p>
-            </div>
+        {/* Header con Switch Global de Frecuencia */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 mb-5 border-b border-[#1E2D45]">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-white leading-tight">
+              Precios transparentes y redondos por cupo
+            </h2>
+            <p className="text-sm text-[#CBD5E1] mt-1.5">
+              Tarifas netas en Soles (+18% IGV deducible). 7 días de prueba gratis para hasta 5 camiones sin tarjeta.
+            </p>
+          </div>
+
+          {/* Toggle Global de Frecuencia */}
+          <div
+            role="group"
+            aria-label="Modalidad de facturación"
+            className="inline-flex items-center self-start lg:self-auto bg-[#111C2F] border border-[#24344D] p-1 rounded-xl shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setFrequency("mensual")}
+              aria-pressed={frequency === "mensual"}
+              className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                frequency === "mensual"
+                  ? "bg-white text-[#0B1320] font-bold"
+                  : "text-[#CBD5E1] hover:text-white"
+              }`}
+            >
+              Mensual
+            </button>
+            <button
+              type="button"
+              onClick={() => setFrequency("semestral")}
+              aria-pressed={frequency === "semestral"}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                frequency === "semestral"
+                  ? "bg-[#14B8A6] text-[#0B1320]"
+                  : "text-[#CBD5E1] hover:text-white"
+              }`}
+            >
+              <span>Semestral</span>
+              <span
+                className={`font-cigo-mono text-[10px] px-1 py-0.2 rounded ${
+                  frequency === "semestral"
+                    ? "bg-[#0B1320]/15 text-[#0B1320]"
+                    : "bg-[#14B8A6]/20 text-[#2DD4BF]"
+                }`}
+              >
+                -8%
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFrequency("anual")}
+              aria-pressed={frequency === "anual"}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                frequency === "anual"
+                  ? "bg-[#14B8A6] text-[#0B1320]"
+                  : "text-[#CBD5E1] hover:text-white"
+              }`}
+            >
+              <span>Anual</span>
+              <span
+                className={`font-cigo-mono text-[10px] px-1 py-0.2 rounded ${
+                  frequency === "anual"
+                    ? "bg-[#0B1320]/15 text-[#0B1320]"
+                    : "bg-[#14B8A6]/20 text-[#2DD4BF]"
+                }`}
+              >
+                -16%
+              </span>
+            </button>
           </div>
         </div>
 
@@ -289,9 +334,9 @@ export default function CigoPricing() {
             </div>
           </div>
 
-          {/* Columna Derecha: Selector de frecuencia activo + Cálculo instantáneo */}
+          {/* Columna Derecha: Resultado Instantáneo de Cálculo */}
           <div className="lg:col-span-6 lg:border-l lg:border-[#1E2D45] lg:pl-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0 space-y-1.5">
+            <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-cigo-mono text-[11px] font-bold text-[#0B1320] bg-[#14B8A6] px-2 py-0.5 rounded">
                   {activePlanId === "micro"
@@ -303,72 +348,6 @@ export default function CigoPricing() {
                 <span className="font-cigo-mono text-xs text-[#94A3B8]">
                   {cupos} {cupos === 1 ? "cupo" : "cupos"}
                 </span>
-
-                {/* Sub-selector dinámico según el plan activo */}
-                {activePlanId === "micro" && (
-                  <div className="inline-flex bg-[#0B1320] border border-[#24344D] p-0.5 rounded-md text-[11px] font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setMicroFreq("trimestral")}
-                      className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                        microFreq === "trimestral"
-                          ? "bg-[#14B8A6] text-[#0B1320] font-bold"
-                          : "text-[#94A3B8] hover:text-white"
-                      }`}
-                    >
-                      Trimestral
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMicroFreq("anual")}
-                      className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                        microFreq === "anual"
-                          ? "bg-[#14B8A6] text-[#0B1320] font-bold"
-                          : "text-[#94A3B8] hover:text-white"
-                      }`}
-                    >
-                      Anual (-15%)
-                    </button>
-                  </div>
-                )}
-
-                {activePlanId === "flota" && (
-                  <div className="inline-flex bg-[#0B1320] border border-[#24344D] p-0.5 rounded-md text-[11px] font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setFlotaFreq("mensual")}
-                      className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                        flotaFreq === "mensual"
-                          ? "bg-[#14B8A6] text-[#0B1320] font-bold"
-                          : "text-[#94A3B8] hover:text-white"
-                      }`}
-                    >
-                      Mensual
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFlotaFreq("semestral")}
-                      className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                        flotaFreq === "semestral"
-                          ? "bg-[#14B8A6] text-[#0B1320] font-bold"
-                          : "text-[#94A3B8] hover:text-white"
-                      }`}
-                    >
-                      Semestral
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFlotaFreq("anual")}
-                      className={`px-2 py-0.5 rounded cursor-pointer transition-colors ${
-                        flotaFreq === "anual"
-                          ? "bg-[#14B8A6] text-[#0B1320] font-bold"
-                          : "text-[#94A3B8] hover:text-white"
-                      }`}
-                    >
-                      Anual (-16%)
-                    </button>
-                  </div>
-                )}
               </div>
 
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -382,7 +361,7 @@ export default function CigoPricing() {
                       S/ {calcMonthlyRate.toLocaleString("es-PE")}
                     </span>
                     <span className="text-xs text-[#94A3B8] whitespace-nowrap">
-                      + IGV / mes {activePlanId === "micro" ? "(tarifa fija)" : `(S/ ${flotaFreq === "mensual" ? "25" : flotaFreq === "semestral" ? "23" : "21"}/cupo)`}
+                      + IGV / mes {activePlanId === "micro" ? "(tarifa fija)" : `(S/ ${frequency === "mensual" ? "25" : frequency === "semestral" ? "23" : "21"}/cupo)`}
                     </span>
                   </>
                 )}
@@ -406,99 +385,33 @@ export default function CigoPricing() {
           </div>
         </div>
 
-        {/* 3 Tarjetas de Planes con selectores independientes */}
+        {/* 3 Tarjetas de Planes (5 elementos escaneables por tarjeta) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
           {/* ================= TARJETA 1: PLAN MICRO ================= */}
           <article
-            onClick={(e) => {
-              if (!(e.target as HTMLElement).closest("a, button")) {
-                handleSelectPlan("micro");
-              }
-            }}
-            className={`rounded-xl p-5 flex flex-col justify-between gap-4 border transition-colors cursor-pointer ${
+            onClick={() => handleSelectPlan("micro")}
+            className={`rounded-xl p-5 flex flex-col justify-between gap-5 border transition-colors cursor-pointer ${
               activePlanId === "micro"
                 ? "bg-[#112236] border-[#14B8A6] shadow-[0_0_0_1px_rgba(20,184,166,0.35)]"
                 : "bg-[#111C2F] border-[#1E2D45] hover:border-[#334B6B]"
             }`}
           >
-            <div className="space-y-3.5">
-              {/* Encabezado de Tarjeta */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
-                    Plan Micro
-                  </h3>
-                  <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
-                    1 a 4 cupos
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectPlan("micro")}
-                  aria-pressed={activePlanId === "micro"}
-                  className={`font-cigo-mono text-[11px] font-bold px-2.5 py-0.5 rounded transition-colors cursor-pointer shrink-0 ${
-                    activePlanId === "micro"
-                      ? "bg-[#14B8A6] text-[#0B1320]"
-                      : "bg-[#0B1320] text-[#94A3B8] border border-[#24344D] hover:text-white"
-                  }`}
-                >
-                  {activePlanId === "micro" ? "Seleccionado" : "Elegir"}
-                </button>
-              </div>
-
-              {/* Botones de Modalidad dentro de la Tarjeta */}
-              <div className="pt-1">
-                <div className="text-[11px] font-semibold text-[#94A3B8] mb-1.5 flex items-center justify-between">
-                  <span>Modalidad disponible:</span>
-                  <span className="text-[#F59E0B] text-[10px] font-cigo-mono">Mínimo Trimestral</span>
-                </div>
-                <div
-                  role="group"
-                  aria-label="Modalidad Plan Micro"
-                  className="grid grid-cols-2 gap-1.5 p-1 bg-[#0B1320] border border-[#24344D] rounded-lg"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setMicroFreq("trimestral")}
-                    aria-pressed={microFreq === "trimestral"}
-                    className={`py-1.5 px-2 rounded-md text-xs font-bold transition-colors cursor-pointer text-center ${
-                      microFreq === "trimestral"
-                        ? "bg-[#14B8A6] text-[#0B1320]"
-                        : "text-[#CBD5E1] hover:text-white"
-                    }`}
-                  >
-                    Trimestral
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMicroFreq("anual")}
-                    aria-pressed={microFreq === "anual"}
-                    className={`py-1.5 px-2 rounded-md text-xs font-bold transition-colors cursor-pointer text-center flex items-center justify-center gap-1 ${
-                      microFreq === "anual"
-                        ? "bg-[#14B8A6] text-[#0B1320]"
-                        : "text-[#CBD5E1] hover:text-white"
-                    }`}
-                  >
-                    <span>Anual</span>
-                    <span
-                      className={`text-[10px] px-1 py-0.2 rounded font-cigo-mono ${
-                        microFreq === "anual"
-                          ? "bg-[#0B1320]/20 text-[#0B1320]"
-                          : "bg-[#14B8A6]/20 text-[#2DD4BF]"
-                      }`}
-                    >
-                      -15%
-                    </span>
-                  </button>
+            <div className="space-y-4">
+              {/* 1. Nombre + Rango de Cupos */}
+              <div>
+                <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
+                  Plan Micro
+                </h3>
+                <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
+                  1 a 4 cupos
                 </div>
               </div>
 
-              {/* Bloque de Precio */}
-              <div className="pb-3.5 border-b border-[#1E2D45]">
+              {/* 2. Precio grande + 3. Línea de facturación/ahorro */}
+              <div className="pb-4 border-b border-[#1E2D45]">
                 <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                   <span className="font-cigo-mono text-[28px] xl:text-[32px] leading-tight font-extrabold text-white">
-                    {microFreq === "trimestral" ? "S/ 100" : "S/ 85"}
+                    {frequency === "anual" ? "S/ 85" : "S/ 100"}
                   </span>
                   <span className="text-xs font-semibold text-[#94A3B8]">
                     + IGV / mes (fijo)
@@ -506,40 +419,33 @@ export default function CigoPricing() {
                 </div>
 
                 <div className="text-xs text-[#2DD4BF] font-medium mt-1">
-                  {microFreq === "trimestral"
-                    ? "Facturado S/ 300 + IGV cada 3 meses · Hasta 4 camiones"
-                    : "Facturado S/ 1,020 + IGV al año (Ahorras S/ 180 al año)"}
+                  {frequency === "anual"
+                    ? "Facturado S/ 1,020 + IGV al año (Ahorras S/ 180 al año · 15% dto.)"
+                    : frequency === "semestral"
+                    ? "Facturado trimestralmente (S/ 300 + IGV cada 3 meses)"
+                    : "Pago mínimo trimestral (Facturado S/ 300 + IGV cada 3 meses)"}
                 </div>
               </div>
 
-              {/* Detalles y Soporte */}
-              <dl className="space-y-2.5 text-xs">
-                <div>
-                  <dt className="text-[#94A3B8] font-medium">Facturación</dt>
-                  <dd className="text-[13px] font-semibold text-white mt-0.5">
-                    {microFreq === "trimestral"
-                      ? "Trimestral adelantado (sin facturación mensual)"
-                      : "Anual adelantado (10% a 15% de descuento)"}
-                  </dd>
+              {/* 4. Nivel de soporte */}
+              <div className="text-xs">
+                <div className="text-[#94A3B8] font-medium flex items-center gap-1.5">
+                  <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
+                  <span>Nivel de soporte</span>
                 </div>
-                <div>
-                  <dt className="text-[#94A3B8] font-medium flex items-center gap-1.5">
-                    <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
-                    Nivel de soporte
-                  </dt>
-                  <dd className="text-[13px] text-[#CBD5E1] leading-snug mt-0.5">
-                    100% Autoservicio (tutoriales en video + ticket asíncrono)
-                  </dd>
+                <div className="text-[13px] text-[#CBD5E1] leading-snug mt-1">
+                  100% Autoservicio (tutoriales en video + ticket asíncrono)
                 </div>
-              </dl>
+              </div>
             </div>
 
-            {/* CTA Registro */}
-            <div className="pt-1">
+            {/* 5. Botón CTA */}
+            <div>
               <a
                 href={REGISTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-colors ${
                   activePlanId === "micro"
                     ? "bg-[#14B8A6] hover:bg-[#2DD4BF] text-[#0B1320]"
@@ -552,121 +458,34 @@ export default function CigoPricing() {
             </div>
           </article>
 
-          {/* ================= TARJETA 2: PLAN FLOTA (MÁS ELEGIDO) ================= */}
+          {/* ================= TARJETA 2: PLAN FLOTA ================= */}
           <article
-            onClick={(e) => {
-              if (!(e.target as HTMLElement).closest("a, button")) {
-                handleSelectPlan("flota");
-              }
-            }}
-            className={`rounded-xl p-5 flex flex-col justify-between gap-4 border transition-colors cursor-pointer ${
+            onClick={() => handleSelectPlan("flota")}
+            className={`rounded-xl p-5 flex flex-col justify-between gap-5 border transition-colors cursor-pointer ${
               activePlanId === "flota"
                 ? "bg-[#112236] border-[#14B8A6] shadow-[0_0_0_1px_rgba(20,184,166,0.35)]"
                 : "bg-[#111C2F] border-[#1E2D45] hover:border-[#334B6B]"
             }`}
           >
-            <div className="space-y-3.5">
-              {/* Encabezado de Tarjeta */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="inline-flex items-center gap-1 font-cigo-mono text-[10px] font-bold text-[#14B8A6] uppercase tracking-wider mb-0.5">
-                    ★ Más elegido
-                  </div>
-                  <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
-                    Plan Flota
-                  </h3>
-                  <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
-                    5 a 50 cupos
-                  </div>
+            <div className="space-y-4">
+              {/* 1. Nombre + Rango de Cupos + Badge único discreto */}
+              <div>
+                <div className="inline-flex items-center gap-1 font-cigo-mono text-[10px] font-bold text-[#14B8A6] uppercase tracking-wider mb-0.5">
+                  ★ Más elegido
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectPlan("flota")}
-                  aria-pressed={activePlanId === "flota"}
-                  className={`font-cigo-mono text-[11px] font-bold px-2.5 py-0.5 rounded transition-colors cursor-pointer shrink-0 ${
-                    activePlanId === "flota"
-                      ? "bg-[#14B8A6] text-[#0B1320]"
-                      : "bg-[#14B8A6]/15 text-[#2DD4BF] border border-[#14B8A6]/40 hover:bg-[#14B8A6]/25"
-                  }`}
-                >
-                  {activePlanId === "flota" ? "Seleccionado · Popular" : "Más elegido"}
-                </button>
-              </div>
-
-              {/* Botones de Modalidad dentro de la Tarjeta (Mensual / Semestral / Anual) */}
-              <div className="pt-1">
-                <div className="text-[11px] font-semibold text-[#94A3B8] mb-1.5 flex items-center justify-between">
-                  <span>Modalidad disponible:</span>
-                  <span className="text-[#2DD4BF] text-[10px] font-cigo-mono">Escala 25 · 23 · 21</span>
-                </div>
-                <div
-                  role="group"
-                  aria-label="Modalidad Plan Flota"
-                  className="grid grid-cols-3 gap-1 p-1 bg-[#0B1320] border border-[#24344D] rounded-lg"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setFlotaFreq("mensual")}
-                    aria-pressed={flotaFreq === "mensual"}
-                    className={`py-1.5 px-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
-                      flotaFreq === "mensual"
-                        ? "bg-[#14B8A6] text-[#0B1320]"
-                        : "text-[#CBD5E1] hover:text-white"
-                    }`}
-                  >
-                    Mensual
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFlotaFreq("semestral")}
-                    aria-pressed={flotaFreq === "semestral"}
-                    className={`py-1.5 px-1 rounded-md text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center flex items-center justify-center gap-0.5 ${
-                      flotaFreq === "semestral"
-                        ? "bg-[#14B8A6] text-[#0B1320]"
-                        : "text-[#CBD5E1] hover:text-white"
-                    }`}
-                  >
-                    <span>Semestral</span>
-                    <span
-                      className={`text-[9px] px-1 py-0.2 rounded font-cigo-mono ${
-                        flotaFreq === "semestral"
-                          ? "bg-[#0B1320]/20 text-[#0B1320]"
-                          : "bg-[#14B8A6]/20 text-[#2DD4BF]"
-                      }`}
-                    >
-                      -8%
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFlotaFreq("anual")}
-                    aria-pressed={flotaFreq === "anual"}
-                    className={`py-1.5 px-1 rounded-md text-[11px] sm:text-xs font-bold transition-colors cursor-pointer text-center flex items-center justify-center gap-0.5 ${
-                      flotaFreq === "anual"
-                        ? "bg-[#14B8A6] text-[#0B1320]"
-                        : "text-[#CBD5E1] hover:text-white"
-                    }`}
-                  >
-                    <span>Anual</span>
-                    <span
-                      className={`text-[9px] px-1 py-0.2 rounded font-cigo-mono ${
-                        flotaFreq === "anual"
-                          ? "bg-[#0B1320]/20 text-[#0B1320]"
-                          : "bg-[#14B8A6]/20 text-[#2DD4BF]"
-                      }`}
-                    >
-                      -16%
-                    </span>
-                  </button>
+                <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
+                  Plan Flota
+                </h3>
+                <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
+                  5 a 50 cupos
                 </div>
               </div>
 
-              {/* Bloque de Precio */}
-              <div className="pb-3.5 border-b border-[#1E2D45]">
+              {/* 2. Precio grande + 3. Línea de facturación/ahorro */}
+              <div className="pb-4 border-b border-[#1E2D45]">
                 <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                   <span className="font-cigo-mono text-[28px] xl:text-[32px] leading-tight font-extrabold text-white">
-                    {flotaFreq === "mensual" ? "S/ 25" : flotaFreq === "semestral" ? "S/ 23" : "S/ 21"}
+                    {frequency === "mensual" ? "S/ 25" : frequency === "semestral" ? "S/ 23" : "S/ 21"}
                   </span>
                   <span className="text-xs font-semibold text-[#94A3B8]">
                     + IGV / cupo / mes
@@ -674,42 +493,33 @@ export default function CigoPricing() {
                 </div>
 
                 <div className="text-xs text-[#2DD4BF] font-medium mt-1">
-                  {flotaFreq === "mensual" && "Facturación mensual flexible por unidad activa"}
-                  {flotaFreq === "semestral" &&
-                    "Facturado S/ 138 + IGV al semestre por cupo (Ahorras S/ 2/cupo/mes)"}
-                  {flotaFreq === "anual" &&
+                  {frequency === "mensual" && "Facturación mensual flexible por unidad activa"}
+                  {frequency === "semestral" &&
+                    "Facturado S/ 138 + IGV al semestre por cupo (Ahorras S/ 2/cupo/mes · 8% dto.)"}
+                  {frequency === "anual" &&
                     "Facturado S/ 252 + IGV al año por cupo (Ahorras S/ 4/cupo/mes · 16% dto.)"}
                 </div>
               </div>
 
-              {/* Detalles y Soporte */}
-              <dl className="space-y-2.5 text-xs">
-                <div>
-                  <dt className="text-[#94A3B8] font-medium">Facturación</dt>
-                  <dd className="text-[13px] font-semibold text-white mt-0.5">
-                    {flotaFreq === "mensual" && "Mensual recurrente sin contrato de permanencia"}
-                    {flotaFreq === "semestral" && "Semestral adelantado (S/ 138 + IGV por cupo)"}
-                    {flotaFreq === "anual" && "Anual adelantado (S/ 252 + IGV por cupo · Ahorro 16%)"}
-                  </dd>
+              {/* 4. Nivel de soporte */}
+              <div className="text-xs">
+                <div className="text-[#94A3B8] font-medium flex items-center gap-1.5">
+                  <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
+                  <span>Nivel de soporte</span>
                 </div>
-                <div>
-                  <dt className="text-[#94A3B8] font-medium flex items-center gap-1.5">
-                    <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
-                    Nivel de soporte
-                  </dt>
-                  <dd className="text-[13px] text-[#CBD5E1] leading-snug mt-0.5">
-                    Autoservicio + WhatsApp de soporte para 1 administrador (horario de oficina)
-                  </dd>
+                <div className="text-[13px] text-[#CBD5E1] leading-snug mt-1">
+                  Autoservicio + WhatsApp de soporte para 1 administrador (horario de oficina)
                 </div>
-              </dl>
+              </div>
             </div>
 
-            {/* CTA Registro */}
-            <div className="pt-1">
+            {/* 5. Botón CTA */}
+            <div>
               <a
                 href={REGISTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-colors ${
                   activePlanId === "flota"
                     ? "bg-[#14B8A6] hover:bg-[#2DD4BF] text-[#0B1320]"
@@ -724,56 +534,26 @@ export default function CigoPricing() {
 
           {/* ================= TARJETA 3: PLAN CORPORATIVO ================= */}
           <article
-            onClick={(e) => {
-              if (!(e.target as HTMLElement).closest("a, button")) {
-                handleSelectPlan("corporativo");
-              }
-            }}
-            className={`rounded-xl p-5 flex flex-col justify-between gap-4 border transition-colors cursor-pointer ${
+            onClick={() => handleSelectPlan("corporativo")}
+            className={`rounded-xl p-5 flex flex-col justify-between gap-5 border transition-colors cursor-pointer ${
               activePlanId === "corporativo"
                 ? "bg-[#112236] border-[#14B8A6] shadow-[0_0_0_1px_rgba(20,184,166,0.35)]"
                 : "bg-[#111C2F] border-[#1E2D45] hover:border-[#334B6B]"
             }`}
           >
-            <div className="space-y-3.5">
-              {/* Encabezado de Tarjeta */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
-                    Plan Corporativo
-                  </h3>
-                  <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
-                    Más de 50 cupos
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectPlan("corporativo")}
-                  aria-pressed={activePlanId === "corporativo"}
-                  className={`font-cigo-mono text-[11px] font-bold px-2.5 py-0.5 rounded transition-colors cursor-pointer shrink-0 ${
-                    activePlanId === "corporativo"
-                      ? "bg-[#14B8A6] text-[#0B1320]"
-                      : "bg-[#0B1320] text-[#94A3B8] border border-[#24344D] hover:text-white"
-                  }`}
-                >
-                  {activePlanId === "corporativo" ? "Seleccionado" : "Elegir"}
-                </button>
-              </div>
-
-              {/* Badge Informativo de Modalidad */}
-              <div className="pt-1">
-                <div className="text-[11px] font-semibold text-[#94A3B8] mb-1.5 flex items-center justify-between">
-                  <span>Modalidad disponible:</span>
-                  <span className="text-[#2DD4BF] text-[10px] font-cigo-mono">Tarifa VIP</span>
-                </div>
-                <div className="py-2 px-3 bg-[#0B1320] border border-[#24344D] rounded-lg text-center text-xs font-bold text-[#CBD5E1]">
-                  Semestral o Anual adelantado
+            <div className="space-y-4">
+              {/* 1. Nombre + Rango de Cupos */}
+              <div>
+                <h3 className="text-lg font-bold text-white tracking-[-0.015em] leading-tight">
+                  Plan Corporativo
+                </h3>
+                <div className="font-cigo-mono text-xs font-semibold text-[#2DD4BF] mt-0.5">
+                  Más de 50 cupos
                 </div>
               </div>
 
-              {/* Bloque de Precio */}
-              <div className="pb-3.5 border-b border-[#1E2D45]">
+              {/* 2. Precio grande + 3. Línea de facturación/ahorro */}
+              <div className="pb-4 border-b border-[#1E2D45]">
                 <div className="flex items-baseline gap-1.5 whitespace-nowrap">
                   <span className="font-cigo-display text-[28px] xl:text-[32px] leading-tight font-extrabold text-white">
                     A medida
@@ -784,36 +564,29 @@ export default function CigoPricing() {
                 </div>
 
                 <div className="text-xs text-[#2DD4BF] font-medium mt-1">
-                  Tarifa preferencial por volumen · Negociada con Gerencia
+                  Tarifa preferencial por volumen · Semestral o Anual adelantado
                 </div>
               </div>
 
-              {/* Detalles y Soporte */}
-              <dl className="space-y-2.5 text-xs">
-                <div>
-                  <dt className="text-[#94A3B8] font-medium">Facturación</dt>
-                  <dd className="text-[13px] font-semibold text-white mt-0.5">
-                    Semestral o Anual adelantado (acuerdo corporativo)
-                  </dd>
+              {/* 4. Nivel de soporte */}
+              <div className="text-xs">
+                <div className="text-[#94A3B8] font-medium flex items-center gap-1.5">
+                  <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
+                  <span>Nivel de soporte</span>
                 </div>
-                <div>
-                  <dt className="text-[#94A3B8] font-medium flex items-center gap-1.5">
-                    <Headphones className="w-3.5 h-3.5 text-[#14B8A6]" strokeWidth={2} />
-                    Nivel de soporte
-                  </dt>
-                  <dd className="text-[13px] text-[#CBD5E1] leading-snug mt-0.5">
-                    Onboarding guiado remoto + canal dedicado para jefe de flota
-                  </dd>
+                <div className="text-[13px] text-[#CBD5E1] leading-snug mt-1">
+                  Onboarding guiado remoto + canal dedicado para jefe de flota
                 </div>
-              </dl>
+              </div>
             </div>
 
-            {/* CTA Cotización Corporativa */}
-            <div className="pt-1">
+            {/* 5. Botón CTA */}
+            <div>
               <a
                 href={wspCorporateUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-colors ${
                   activePlanId === "corporativo"
                     ? "bg-[#14B8A6] hover:bg-[#2DD4BF] text-[#0B1320]"
@@ -825,36 +598,6 @@ export default function CigoPricing() {
               </a>
             </div>
           </article>
-        </div>
-
-        {/* Fila explicativa de la escala comercial y ahorro */}
-        <div className="rounded-xl bg-[#0F242A] border border-[#14B8A6]/45 px-4 py-3 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <BadgePercent
-              className="w-4 h-4 text-[#2DD4BF] shrink-0 mt-0.5"
-              strokeWidth={2}
-            />
-            <p className="text-xs sm:text-[13px] text-[#E2E8F0] leading-relaxed">
-              <strong className="text-white font-bold">
-                Escala de precios transparentes:
-              </strong>{" "}
-              En Plan Flota eliges entre{" "}
-              <strong className="font-cigo-mono text-white">S/ 25</strong> (Mensual),{" "}
-              <strong className="font-cigo-mono text-white">S/ 23</strong> (Semestral, -8%) o{" "}
-              <strong className="font-cigo-mono text-[#2DD4BF]">S/ 21 + IGV</strong> por camión al mes (Anual, -16%). En Plan Micro:{" "}
-              <strong className="font-cigo-mono text-white">S/ 100</strong> (Trimestral) o{" "}
-              <strong className="font-cigo-mono text-[#2DD4BF]">S/ 85 + IGV</strong> al mes (Anual). Para flotas de más de 50 cupos, cotizamos tarifas preferenciales a medida.
-            </p>
-          </div>
-        </div>
-
-        {/* Regla de Cupo Rotativo y Prepago */}
-        <div className="rounded-xl bg-[#111C2F] border border-[#24344D] px-4 py-3 mb-4 flex items-start gap-3">
-          <ShieldCheck className="w-4 h-4 text-[#14B8A6] shrink-0 mt-0.5" strokeWidth={2} />
-          <p className="text-xs sm:text-[13px] text-[#CBD5E1] leading-relaxed">
-            <strong className="text-white font-semibold">Regla de facturación y cupo rotativo:</strong>{" "}
-            Se factura por cupo contratado prepago. Si un camión entra a taller, puedes rotar la placa dentro de tus cupos sin costo extra; no hay prorrateos por días detenidos.
-          </p>
         </div>
 
         {/* Características incluidas en todos los planes */}
