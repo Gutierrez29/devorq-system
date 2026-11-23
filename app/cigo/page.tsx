@@ -97,8 +97,8 @@ const CIGO_FAQS = [
     a: "Solo ingresa directamente a cigo.devorq.com/registro, completa los datos básicos de tu empresa y en menos de 1 minuto queda activa tu cuenta gratuita por 7 días para hasta 5 camiones en ruta, sin tarjeta de crédito y sin compromiso de permanencia.",
   },
   {
-    q: "¿Cómo funcionan los planes, el IGV y el beneficio por Pago Anual?",
-    a: "Ofrecemos tres planes con tarifas redondas y Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) a S/ 100 + IGV/mes (o S/ 80 + IGV/mes en pago anual); Plan Flota (5 a 50 cupos) a S/ 25 + IGV por cupo/mes (o S/ 20 + IGV por cupo/mes en pago anual, 20% de ahorro); y Plan Corporativo (+50 cupos) con tarifa preferencial por volumen a medida. Todos los precios se facturan con 18% de IGV deducible como crédito fiscal para tu empresa.",
+    q: "¿Cómo funcionan los planes, el IGV y las modalidades de pago?",
+    a: "Ofrecemos tres planes adaptados al tamaño de tu flota con Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) desde modalidad Trimestral a S/ 100 + IGV/mes (S/ 300 al trimestre) o Anual a S/ 85 + IGV/mes (S/ 1,020 al año · 15% dto.); Plan Flota (5 a 50 cupos) con escala de precios: Mensual a S/ 25 + IGV por cupo/mes, Semestral a S/ 23 + IGV por cupo/mes (S/ 138 al semestre · 8% dto.), o Anual a S/ 21 + IGV por cupo/mes (S/ 252 al año · 16% dto.); y Plan Corporativo (+50 cupos) con tarifa preferencial por volumen negociada a medida. Todos los precios se emiten con 18% de IGV deducible como crédito fiscal.",
   },
   {
     q: "¿Cómo asiste CIGO en la revisión de comprobantes ante SUNAT?",
