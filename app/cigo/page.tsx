@@ -98,7 +98,7 @@ const CIGO_FAQS = [
   },
   {
     q: "¿Cómo funcionan los planes, el IGV y el beneficio por Pago Anual?",
-    a: "Ofrecemos tres planes con Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) a S/ 100.00 + IGV/mes fijo (S/ 118.00 inc. IGV, pago trimestral o anual); Plan Flota (5 a 50 cupos) a S/ 25.00 + IGV/cupo (S/ 29.50 inc. IGV, pago mensual, trimestral o anual); y Plan Corporativo (+50 cupos) con tarifa preferencial por volumen a medida (sin precio público, pago semestral o anual). Con Pago Anual (aplica a Micro y Flota) pagas 10 meses y llevas 12 (16.7% de descuento), reduciendo el Plan Flota a S/ 20.83 + IGV/camión al mes (S/ 24.58 inc. IGV).",
+    a: "Ofrecemos tres planes con tarifas redondas y Factura Electrónica en Perú: Plan Micro (1 a 4 cupos) a S/ 100 + IGV/mes (o S/ 80 + IGV/mes en pago anual); Plan Flota (5 a 50 cupos) a S/ 25 + IGV por cupo/mes (o S/ 20 + IGV por cupo/mes en pago anual, 20% de ahorro); y Plan Corporativo (+50 cupos) con tarifa preferencial por volumen a medida. Todos los precios se facturan con 18% de IGV deducible como crédito fiscal para tu empresa.",
   },
   {
     q: "¿Cómo asiste CIGO en la revisión de comprobantes ante SUNAT?",
