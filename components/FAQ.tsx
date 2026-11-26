@@ -1,232 +1,137 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
-
-function useInView(threshold = 0.05) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setInView(true); },
-      { threshold }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [threshold]);
-  return { ref, inView };
-}
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 const FAQS = [
   {
     q: "¿Qué soluciones ofrece actualmente Devorq Systems?",
-    a: "Desarrollamos dos plataformas principales: CIGO (control operativo de flotas, combustible, viáticos y revisión contable vía WhatsApp) y ASYS IA (agente conversacional 24/7 para ventas, pedidos y atención al cliente por WhatsApp). También evaluamos implementaciones y automatizaciones a medida.",
+    a: "Operamos dos plataformas principales: CIGO (control operativo de flotas, combustible, viáticos y validación contable SUNAT vía WhatsApp) y ASYS IA (agente conversacional 24/7 para ventas, pedidos y reservas por WhatsApp). También desarrollamos integraciones ERP y portales B2B a medida.",
   },
   {
     q: "¿Cómo se adapta cada plataforma a los procesos de mi empresa?",
-    a: "Realizamos un diagnóstico inicial para configurar reglas operativas, categorías, catálogos, roles de usuario y reportes de acuerdo con la estructura real de tu negocio.",
+    a: "Realizamos un diagnóstico inicial para configurar reglas operativas, categorías de gasto o catálogo comercial, roles de usuario, aprobaciones y formatos de reporte alineados a la estructura real de tu empresa.",
   },
   {
     q: "¿Necesito contar con un equipo de TI o instalar aplicaciones complejas?",
-    a: "No. Nuestras plataformas operan en la nube y aprovechan canales cotidianos como WhatsApp y un panel web intuitivo. Nosotros nos encargamos de la configuración inicial, infraestructura y puesta en marcha.",
+    a: "No. Ambas plataformas operan en la nube sobre WhatsApp y una consola web accesible desde cualquier navegador. Nuestro equipo se encarga de la configuración inicial, infraestructura y acompañamiento en el lanzamiento.",
   },
   {
     q: "¿Cómo protegen la privacidad y confidencialidad de nuestra información?",
-    a: "De conformidad con la Ley N° 29733 (Ley de Protección de Datos Personales del Perú), cada empresa opera en un entorno privado independiente con roles diferenciados y acceso restringido. La información es de titularidad exclusiva de tu empresa.",
+    a: "De conformidad con la Ley N° 29733 (Ley de Protección de Datos Personales del Perú), cada organización opera en un entorno privado independiente con roles diferenciados y acceso restringido. La titularidad de los datos pertenece exclusivamente a tu empresa.",
   },
   {
     q: "¿Qué acompañamiento recibimos después del lanzamiento?",
-    a: "Brindamos soporte directo desde el Perú por WhatsApp y correo electrónico, además de sesiones virtuales de seguimiento para acompañar la adopción del equipo y atender ajustes operativos.",
+    a: "Brindamos soporte técnico directo desde el Perú por WhatsApp y correo electrónico, junto con sesiones virtuales de seguimiento para asegurar la adopción de tu equipo y ajustar reglas conforme crece tu operación.",
   },
-];
-
-function FaqItem({ faq, index }: { faq: typeof FAQS[0]; index: number }) {
-  const [open, setOpen] = useState(false);
-  const { ref, inView } = useInView();
-
-  return (
-    <div
-      ref={ref}
-      style={{
-        borderBottom: "1px solid rgba(91,78,255,0.08)",
-        opacity: inView ? 1 : 0,
-        transform: inView ? "translateY(0)" : "translateY(20px)",
-        transition: `opacity 0.5s ease ${index * 80}ms, transform 0.5s ease ${index * 80}ms`,
-      }}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        style={{
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "1.5rem",
-          padding: "1.375rem 0",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          textAlign: "left",
-        }}
-      >
-        <span
-          style={{
-            fontSize: "1rem",
-            fontWeight: 600,
-            color: open ? "var(--primary)" : "var(--fg)",
-            lineHeight: 1.4,
-            transition: "color 0.2s ease",
-          }}
-        >
-          {faq.q}
-        </span>
-        {/* Chevron */}
-        <span
-          style={{
-            flexShrink: 0,
-            width: "28px",
-            height: "28px",
-            borderRadius: "50%",
-            background: open ? "var(--primary-light)" : "rgba(0,0,0,0.04)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            transition: "all 0.25s ease",
-          }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={open ? "var(--primary)" : "var(--fg-muted)"}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{
-              transition: "transform 0.25s ease",
-              transform: open ? "rotate(180deg)" : "rotate(0deg)",
-            }}
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </span>
-      </button>
-
-      {/* Answer */}
-      <div
-        style={{
-          overflow: "hidden",
-          maxHeight: open ? "300px" : "0",
-          transition: "max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1)",
-        }}
-      >
-        <p
-          style={{
-            fontSize: "0.9375rem",
-            color: "var(--fg-muted)",
-            lineHeight: 1.75,
-            paddingBottom: "1.375rem",
-          }}
-        >
-          {faq.a}
-        </p>
-      </div>
-    </div>
-  );
-}
+] as const;
 
 export default function FAQ() {
-  const { ref: headRef, inView: headInView } = useInView();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section
       id="faq"
-      style={{
-        padding: "6rem 1.5rem",
-        background: "var(--bg)",
-      }}
+      aria-labelledby="faq-heading"
+      className="border-t border-slate-200 bg-[#F8FAFC] py-20 sm:py-24"
     >
-      <div
-        style={{
-          maxWidth: "720px",
-          margin: "0 auto",
-        }}
-      >
-        {/* Header */}
-        <div
-          ref={headRef}
-          style={{
-            textAlign: "center",
-            marginBottom: "3.5rem",
-            opacity: headInView ? 1 : 0,
-            transform: headInView ? "translateY(0)" : "translateY(24px)",
-            transition: "all 0.6s ease",
-          }}
-        >
-          <div className="section-label" style={{ margin: "0 auto 1rem" }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            Preguntas frecuentes
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="grid items-start gap-12 lg:grid-cols-12">
+          {/* Left Context Column */}
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-8 bg-[#0284C7]" />
+              <span className="font-devorq-mono text-xs font-medium uppercase tracking-[0.14em] text-[#0284C7]">
+                Preguntas frecuentes
+              </span>
+            </div>
+            <h2
+              id="faq-heading"
+              className="mt-4 text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-[#0B1320] sm:text-4xl"
+            >
+              Lo esencial antes de iniciar un piloto.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Si tu empresa tiene requerimientos tributarios, de integración ERP o
+              múltiples sedes, revisamos tu caso directamente con ingeniería.
+            </p>
+            <div className="mt-6">
+              <Link
+                href="#contacto"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#0284C7] transition-colors hover:text-[#0369A1]"
+              >
+                <span>Hacer una consulta específica</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-          <h2
-            style={{
-              fontSize: "clamp(1.875rem, 3.5vw, 2.5rem)",
-              fontWeight: 800,
-              color: "var(--fg)",
-              letterSpacing: "-0.03em",
-              lineHeight: 1.15,
-              marginBottom: "1rem",
-            }}
-          >
-            Todo lo que necesitas{" "}
-            <span className="gradient-text">saber antes de empezar</span>
-          </h2>
-          <p
-            style={{
-              fontSize: "1rem",
-              color: "var(--fg-muted)",
-              lineHeight: 1.7,
-            }}
-          >
-            Si tienes alguna consulta adicional sobre tu operación, escríbenos directamente.
-          </p>
-        </div>
 
-        {/* FAQ list */}
-        <div>
-          {FAQS.map((faq, i) => (
-            <FaqItem key={i} faq={faq} index={i} />
-          ))}
-        </div>
+          {/* Right Accessible Hairline Accordion */}
+          <div className="divide-y divide-slate-200 border-y border-slate-200 lg:col-span-7">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+              const panelId = `devorq-faq-panel-${idx}`;
+              const buttonId = `devorq-faq-btn-${idx}`;
 
-        {/* CTA bottom */}
-        <div
-          style={{
-            marginTop: "3rem",
-            textAlign: "center",
-          }}
-        >
-          <p style={{ fontSize: "0.9375rem", color: "var(--fg-muted)", marginBottom: "1rem" }}>
-            ¿Tienes una consulta específica sobre tu empresa o proyecto?
-          </p>
-          <a
-            href="#contacto"
-            onClick={(e) => {
-              e.preventDefault();
-              const el = document.getElementById("contacto");
-              if (el) {
-                const top = el.getBoundingClientRect().top + window.scrollY - 80;
-                window.scrollTo({ top, behavior: "smooth" });
-              }
-            }}
-            className="btn-secondary"
-          >
-            Contáctanos directamente
-          </a>
+              return (
+                <div key={faq.q}>
+                  <h3>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIndex(isOpen ? null : idx)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors"
+                    >
+                      <span
+                        className={`text-base font-semibold leading-snug transition-colors ${
+                          isOpen
+                            ? "text-[#0284C7]"
+                            : "text-[#0B1320] hover:text-[#0284C7]"
+                        }`}
+                      >
+                        {faq.q}
+                      </span>
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          isOpen
+                            ? "border-[#0284C7]/30 bg-sky-50 text-[#0284C7]"
+                            : "border-slate-200 bg-white text-slate-500"
+                        }`}
+                      >
+                        <ChevronDown
+                          size={15}
+                          aria-hidden="true"
+                          className={`transition-transform duration-200 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-5 pr-8 text-sm leading-relaxed text-slate-600">
+                        {faq.a}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

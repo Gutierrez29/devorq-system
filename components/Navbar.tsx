@@ -1,520 +1,338 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ArrowUpRight,
+  Blocks,
+  Bot,
+  ChevronDown,
+  Menu,
+  Truck,
+  X,
+} from "lucide-react";
 
-const WSP_URL = "https://wa.me/51929222980?text=Hola%20Devorq%20Systems%2C%20quisiera%20conversar%20con%20un%20asesor%20sobre%20sus%20soluciones%20de%20software.";
+const WSP_URL =
+  "https://wa.me/51929222980?text=Hola%20Devorq%20Systems%2C%20quisiera%20conversar%20con%20un%20asesor%20sobre%20sus%20soluciones%20de%20software.";
 
-function scrollToHash(href: string, e: React.MouseEvent) {
-  if (!href.includes("#")) return;
-  const hash = href.split("#")[1];
-  if (!hash) return;
-  const el = document.getElementById(hash);
-  if (el) {
-    e.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-}
+const NAV_LINKS = [
+  { label: "Implementación", href: "/#como-funciona" },
+  { label: "Ingeniería", href: "/#por-que-devor" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Contacto", href: "/#contacto" },
+] as const;
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLLIElement>(null);
+  const hoverOpenedAtRef = useRef<number>(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setDropdownOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
+
+  const isLightBar = scrolled || menuOpen;
 
   return (
     <header
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        transition: "all 0.3s ease",
-        background: scrolled ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.7)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderBottom: scrolled ? "1px solid rgba(14,165,233,0.12)" : "1px solid rgba(226,232,240,0.6)",
-        boxShadow: scrolled ? "0 4px 24px rgba(15,23,42,0.06)" : "none",
-      }}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        isLightBar
+          ? "bg-white/95 backdrop-blur-md border-b border-slate-200 text-[#0B1320] shadow-[0_1px_12px_rgba(11,19,32,0.05)]"
+          : "bg-[#071426]/85 backdrop-blur-md border-b border-slate-400/15 text-white"
+      }`}
     >
       <nav
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          padding: "0 1.5rem",
-          height: "70px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
+        aria-label="Navegación principal"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8"
       >
-        {/* Logo */}
+        {/* Brand */}
         <Link
           href="/"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.6rem",
-            textDecoration: "none",
-          }}
+          className="flex items-center gap-2.5 focus-visible:rounded-md"
         >
           <Image
             src="/devorq-isotype.png"
-            alt="Devorq Logo"
-            width={36}
-            height={36}
-            style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "10px",
-              objectFit: "contain",
-            }}
+            alt="Devorq Systems"
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] rounded-lg object-contain ring-1 ring-slate-400/20"
+            priority
           />
-          <span
-            style={{
-              fontSize: "1.4rem",
-              fontWeight: 900,
-              letterSpacing: "-0.03em",
-              color: "#0F172A",
-            }}
-          >
-            Devorq <span style={{ color: "#0EA5E9" }}>Systems</span>
+          <span className="font-devorq-display text-lg font-bold tracking-[-0.03em]">
+            Devorq{" "}
+            <span className={isLightBar ? "text-[#0284C7]" : "text-[#38BDF8]"}>
+              Systems
+            </span>
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <ul
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.35rem",
-            listStyle: "none",
-          }}
-          className="hidden-mobile"
-        >
-          {/* Dropdown: Productos */}
+        <ul className="hidden items-center gap-1 lg:flex">
           <li
             ref={dropdownRef}
-            style={{ position: "relative" }}
-            onMouseEnter={() => setDropdownOpen(true)}
+            className="relative"
+            onMouseEnter={() => {
+              hoverOpenedAtRef.current = performance.now();
+              setDropdownOpen(true);
+            }}
             onMouseLeave={() => setDropdownOpen(false)}
           >
             <button
-              onClick={() => setDropdownOpen((prev) => !prev)}
-              aria-expanded={dropdownOpen}
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: dropdownOpen ? "#0EA5E9" : "#475569",
-                background: dropdownOpen ? "rgba(14,165,233,0.08)" : "transparent",
-                border: "none",
-                cursor: "pointer",
-                padding: "0.55rem 0.95rem",
-                borderRadius: "100px",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.35rem",
-                transition: "all 0.2s ease",
+              type="button"
+              onClick={() => {
+                // Evita cerrar inmediatamente si el puntero acaba de abrirlo al entrar
+                if (performance.now() - hoverOpenedAtRef.current < 300) {
+                  setDropdownOpen(true);
+                  return;
+                }
+                setDropdownOpen((prev) => !prev);
               }}
+              aria-expanded={dropdownOpen}
+              aria-haspopup="menu"
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isLightBar
+                  ? dropdownOpen
+                    ? "bg-slate-100 text-[#0284C7]"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-[#0B1320]"
+                  : dropdownOpen
+                    ? "bg-white/10 text-[#38BDF8]"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
             >
-              Productos
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                style={{
-                  transform: dropdownOpen ? "rotate(180deg)" : "rotate(0deg)",
-                  transition: "transform 0.2s ease",
-                }}
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
+              <span>Plataformas</span>
+              <ChevronDown
+                size={14}
+                strokeWidth={2}
+                aria-hidden="true"
+                className={`transition-transform duration-150 ${
+                  dropdownOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
             {dropdownOpen && (
               <div
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  left: "0",
-                  width: "310px",
-                  background: "#FFFFFF",
-                  borderRadius: "18px",
-                  padding: "0.75rem",
-                  boxShadow: "0 16px 40px rgba(15,23,42,0.12)",
-                  border: "1px solid #E2E8F0",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.4rem",
-                  animation: "bounce-in 0.25s ease both",
-                  zIndex: 200,
-                }}
+                role="menu"
+                className="devorq-swap absolute left-0 top-full pt-2"
               >
-                <Link
-                  href="/cigo"
-                  onClick={() => setDropdownOpen(false)}
-                  style={{
-                    padding: "0.75rem",
-                    borderRadius: "12px",
-                    textDecoration: "none",
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "0.75rem",
-                    transition: "background 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#F0F9FF"; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
-                >
-                  <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "#E0F2FE", color: "#0EA5E9", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, flexShrink: 0 }}>
-                    ⛽
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "0.9rem", fontWeight: 800, color: "#0F172A" }}>CIGO Flotas</div>
-                    <div style={{ fontSize: "0.75rem", color: "#64748B", lineHeight: 1.4, marginTop: "2px" }}>
-                      Control de combustible, odómetros, viáticos y SUNAT por WhatsApp.
+                <div className="w-[340px] rounded-xl border border-slate-200 bg-white p-2 text-[#0B1320] shadow-[0_16px_40px_rgba(7,20,38,0.14)]">
+                  <Link
+                    href="/cigo"
+                    role="menuitem"
+                    onClick={() => setDropdownOpen(false)}
+                    className="group flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-slate-50"
+                  >
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-[#0D9488]">
+                      <Truck size={17} strokeWidth={1.75} aria-hidden="true" />
                     </div>
-                  </div>
-                </Link>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-devorq-display text-sm font-bold text-[#0B1320] group-hover:text-[#0D9488]">
+                          CIGO Flotas
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0D9488]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        Combustible, odómetros, viáticos y validación SUNAT por WhatsApp.
+                      </p>
+                    </div>
+                  </Link>
 
-                <Link
-                  href="/asys-ia"
-                  onClick={() => setDropdownOpen(false)}
-                  style={{
-                    padding: "0.75rem",
-                    borderRadius: "12px",
-                    textDecoration: "none",
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "0.75rem",
-                    transition: "background 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#FAF5FF"; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
-                >
-                  <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "#F3E8FF", color: "#7C3AED", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, flexShrink: 0 }}>
-                    🤖
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "0.9rem", fontWeight: 800, color: "#0F172A" }}>ASYS IA</div>
-                    <div style={{ fontSize: "0.75rem", color: "#64748B", lineHeight: 1.4, marginTop: "2px" }}>
-                      Agente conversacional de ventas, pedidos y atención 24/7.
+                  <Link
+                    href="/asys-ia"
+                    role="menuitem"
+                    onClick={() => setDropdownOpen(false)}
+                    className="group flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-slate-50"
+                  >
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 text-[#6D28D9]">
+                      <Bot size={17} strokeWidth={1.75} aria-hidden="true" />
                     </div>
-                  </div>
-                </Link>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-devorq-display text-sm font-bold text-[#0B1320] group-hover:text-[#6D28D9]">
+                          ASYS IA
+                        </span>
+                        <ArrowUpRight
+                          size={14}
+                          className="text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#6D28D9]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        Agente conversacional 24/7 para ventas, reservas y pedidos en WhatsApp.
+                      </p>
+                    </div>
+                  </Link>
+
+                  <div className="my-1.5 h-px bg-slate-100" />
+
+                  <Link
+                    href="/#ingenieria-medida"
+                    role="menuitem"
+                    onClick={() => setDropdownOpen(false)}
+                    className="group flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-slate-50"
+                  >
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 text-[#0284C7]">
+                      <Blocks size={17} strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-devorq-display text-sm font-bold text-[#0B1320] group-hover:text-[#0284C7]">
+                        Ingeniería a Medida
+                      </span>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        Integraciones ERP, flujos WhatsApp B2B y automatizaciones privadas.
+                      </p>
+                    </div>
+                  </Link>
+                </div>
               </div>
             )}
           </li>
 
-          <li>
-            <Link
-              href="/#como-funciona"
-              onClick={(e) => scrollToHash("/#como-funciona", e)}
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: "#475569",
-                textDecoration: "none",
-                padding: "0.55rem 0.95rem",
-                borderRadius: "100px",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#0EA5E9";
-                (e.currentTarget as HTMLElement).style.background = "rgba(14,165,233,0.08)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#475569";
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
-              ¿Cómo funciona?
-            </Link>
-          </li>
-
-          <li>
-            <Link
-              href="/#por-que-devor"
-              onClick={(e) => scrollToHash("/#por-que-devor", e)}
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: "#475569",
-                textDecoration: "none",
-                padding: "0.55rem 0.95rem",
-                borderRadius: "100px",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#0EA5E9";
-                (e.currentTarget as HTMLElement).style.background = "rgba(14,165,233,0.08)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#475569";
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
-              ¿Por qué Devorq?
-            </Link>
-          </li>
-
-          <li>
-            <Link
-              href="/#faq"
-              onClick={(e) => scrollToHash("/#faq", e)}
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: "#475569",
-                textDecoration: "none",
-                padding: "0.55rem 0.95rem",
-                borderRadius: "100px",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#0EA5E9";
-                (e.currentTarget as HTMLElement).style.background = "rgba(14,165,233,0.08)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#475569";
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
-              FAQ
-            </Link>
-          </li>
-
-          <li>
-            <Link
-              href="/#contacto"
-              onClick={(e) => scrollToHash("/#contacto", e)}
-              style={{
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: "#475569",
-                textDecoration: "none",
-                padding: "0.55rem 0.95rem",
-                borderRadius: "100px",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#0EA5E9";
-                (e.currentTarget as HTMLElement).style.background = "rgba(14,165,233,0.08)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#475569";
-                (e.currentTarget as HTMLElement).style.background = "transparent";
-              }}
-            >
-              Contacto
-            </Link>
-          </li>
+          {NAV_LINKS.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isLightBar
+                    ? "text-slate-600 hover:bg-slate-100 hover:text-[#0B1320]"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
         </ul>
 
-        {/* CTA */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+        {/* Right CTA & Mobile Trigger */}
+        <div className="flex items-center gap-3">
           <a
             href={WSP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary hidden-mobile"
-            style={{ fontSize: "0.875rem", padding: "0.6rem 1.35rem" }}
+            className={`hidden items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-colors lg:inline-flex ${
+              isLightBar
+                ? "bg-[#071426] text-white hover:bg-[#0D1F38]"
+                : "bg-[#0284C7] text-white hover:bg-[#0369A1]"
+            }`}
           >
-            Hablar con Asesor
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
+            <span>Hablar con asesor</span>
+            <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
           </a>
 
-          {/* Mobile menu button */}
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: "0.5rem",
-              color: "#0F172A",
-              display: "none",
-            }}
-            className="show-mobile"
-            aria-label="Abrir menú"
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border transition-colors lg:hidden ${
+              isLightBar
+                ? "border-slate-200 text-[#0B1320] hover:bg-slate-100"
+                : "border-slate-400/25 text-white hover:bg-white/10"
+            }`}
           >
-            {menuOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M3 12h18M3 6h18M3 18h18" />
-              </svg>
-            )}
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer */}
       {menuOpen && (
-        <div
-          style={{
-            background: "rgba(255,255,255,0.98)",
-            backdropFilter: "blur(20px)",
-            borderTop: "1px solid #E2E8F0",
-            padding: "1.25rem 1.5rem 1.75rem",
-            display: "flex",
-            flexDirection: "column",
-            gap: "0.5rem",
-          }}
-        >
-          <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.25rem" }}>
-            Nuestros Productos
+        <div className="border-t border-slate-200 bg-white px-5 pb-6 pt-4 text-[#0B1320] lg:hidden">
+          <p className="font-devorq-mono text-[11px] font-medium uppercase tracking-wider text-slate-500">
+            Plataformas
+          </p>
+          <div className="mt-2 space-y-1 border-b border-slate-200 pb-4">
+            <Link
+              href="/cigo"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-slate-50"
+            >
+              <Truck size={18} className="text-[#0D9488]" aria-hidden="true" />
+              <div>
+                <div className="text-sm font-semibold text-[#0B1320]">
+                  CIGO Flotas
+                </div>
+                <div className="text-xs text-slate-600">
+                  Combustible, viáticos y auditoría SUNAT
+                </div>
+              </div>
+            </Link>
+            <Link
+              href="/asys-ia"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-slate-50"
+            >
+              <Bot size={18} className="text-[#6D28D9]" aria-hidden="true" />
+              <div>
+                <div className="text-sm font-semibold text-[#0B1320]">
+                  ASYS IA
+                </div>
+                <div className="text-xs text-slate-600">
+                  Ventas y atención 24/7 por WhatsApp
+                </div>
+              </div>
+            </Link>
           </div>
-          <Link
-            href="/cigo"
-            onClick={() => setMenuOpen(false)}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 700,
-              color: "#0EA5E9",
-              textDecoration: "none",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-            }}
-          >
-            ⛽ CIGO (Control de Flotas & Combustible)
-          </Link>
-          <Link
-            href="/asys-ia"
-            onClick={() => setMenuOpen(false)}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 700,
-              color: "#7C3AED",
-              textDecoration: "none",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              borderBottom: "1px solid #F1F5F9",
-              paddingBottom: "0.85rem",
-            }}
-          >
-            🤖 ASYS IA (Ventas & Atención WhatsApp)
-          </Link>
 
-          <Link
-            href="/#como-funciona"
-            onClick={(e) => {
-              scrollToHash("/#como-funciona", e);
-              setMenuOpen(false);
-            }}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 600,
-              color: "#334155",
-              textDecoration: "none",
-            }}
-          >
-            ¿Cómo funciona?
-          </Link>
-
-          <Link
-            href="/#por-que-devor"
-            onClick={(e) => {
-              scrollToHash("/#por-que-devor", e);
-              setMenuOpen(false);
-            }}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 600,
-              color: "#334155",
-              textDecoration: "none",
-            }}
-          >
-            ¿Por qué Devorq?
-          </Link>
-
-          <Link
-            href="/#faq"
-            onClick={(e) => {
-              scrollToHash("/#faq", e);
-              setMenuOpen(false);
-            }}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 600,
-              color: "#334155",
-              textDecoration: "none",
-            }}
-          >
-            Preguntas frecuentes
-          </Link>
-
-          <Link
-            href="/#contacto"
-            onClick={(e) => {
-              scrollToHash("/#contacto", e);
-              setMenuOpen(false);
-            }}
-            style={{
-              padding: "0.65rem 0",
-              fontSize: "0.95rem",
-              fontWeight: 600,
-              color: "#334155",
-              textDecoration: "none",
-            }}
-          >
-            Contacto Directo
-          </Link>
+          <div className="mt-3 flex flex-col gap-1">
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-2.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0B1320]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
 
           <a
             href={WSP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary"
-            style={{ marginTop: "0.75rem", width: "100%", justifyContent: "center" }}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#071426] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0D1F38]"
           >
-            Hablar por WhatsApp
+            <span>Hablar con asesor por WhatsApp</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
       )}
-
-      <style>{`
-        @media (min-width: 860px) {
-          .hidden-mobile { display: flex !important; }
-          .show-mobile { display: none !important; }
-        }
-        @media (max-width: 859px) {
-          .hidden-mobile { display: none !important; }
-          .show-mobile { display: flex !important; }
-        }
-      `}</style>
     </header>
   );
 }
-
